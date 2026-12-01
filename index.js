@@ -5,6 +5,10 @@ import publicRoutes from "./src/routes/publicRoutes.js";
 import serviceRoutes from "./src/routes/serviceRoutes.js";
 import adminServiceRoutes from "./src/routes/adminServiceRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
+import appointmentRoutes from "./src/routes/appointmentRoutes.js";
+import adminAppointmentRoutes from "./src/routes/adminAppointmentRoutes.js";
+import adminUserRoutes from "./src/routes/adminUserRoutes.js";
+import adminStatsRoutes from "./src/routes/adminStatsRoutes.js";
 
 const app = express();
 
@@ -23,7 +27,11 @@ app.get("/", (req, res) => {
 app.use("/api", publicRoutes);
 app.use("/api", userRoutes);
 app.use("/api", serviceRoutes);
+app.use("/api/appointments", appointmentRoutes);
 app.use("/api/admin/services", adminServiceRoutes);
+app.use("/api/admin/appointments", adminAppointmentRoutes);
+app.use("/api/admin/users", adminUserRoutes);
+app.use("/api/admin", adminStatsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });

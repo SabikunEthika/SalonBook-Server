@@ -9,6 +9,7 @@ import appointmentRoutes from "./src/routes/appointmentRoutes.js";
 import adminAppointmentRoutes from "./src/routes/adminAppointmentRoutes.js";
 import adminUserRoutes from "./src/routes/adminUserRoutes.js";
 import adminStatsRoutes from "./src/routes/adminStatsRoutes.js";
+import paymentRoutes, { webhookHandler } from "./src/routes/paymentRoutes.js";
 
 const app = express();
 
@@ -18,6 +19,13 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
   .filter(Boolean);
 
 app.use(cors({ origin: allowedOrigins }));
+
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  webhookHandler
+);
+
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -28,6 +36,7 @@ app.use("/api", publicRoutes);
 app.use("/api", userRoutes);
 app.use("/api", serviceRoutes);
 app.use("/api/appointments", appointmentRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/admin/services", adminServiceRoutes);
 app.use("/api/admin/appointments", adminAppointmentRoutes);
 app.use("/api/admin/users", adminUserRoutes);

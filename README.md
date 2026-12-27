@@ -1,44 +1,81 @@
 # SalonBook Server
 
-Express and TypeScript REST API for SalonBook, a role-based salon appointment platform.
+Express REST API for SalonBook, a role-based salon appointment booking platform. The API manages services, appointment requests, customer access, administrator workflows, and Stripe payments backed by MongoDB.
 
-## Features
+## Important features
 
-- Better Auth email/password and optional Google OAuth
-- Cookie-session and signed JWT bearer-token verification
-- Admin/customer role authorization and blocked-user enforcement
-- Active service catalogue with search, filtering, sorting, and image uploads
-- Appointment conflict prevention and role-safe appointment management
-- Stripe Checkout with verified webhook-only payment updates
-- Protected dashboard statistics, customer management, and transaction history
+- JWT verification through Better Auth's JWKS endpoint using `jose`
+- Role and blocked-user authorization middleware
+- Public service search, category filtering, and price sorting
+- Admin service, appointment, customer, and transaction management
+- Customer-only appointment booking with duplicate-slot protection
+- Stripe Checkout with verified webhook-based payment updates
+- CORS protection and consistent JSON error responses
 
-## Stack
+## Technology stack
 
-Node.js, Express 5, TypeScript, MongoDB/Mongoose, Better Auth, jose, Stripe, Zod, ImgBB.
+- Node.js and Express
+- MongoDB driver
+- Better Auth JWT/JWKS verification
+- Stripe Checkout and webhooks
+- JavaScript (ES modules)
 
-## Local setup
+## Local installation
 
 ```bash
 npm install
-copy .env.example .env # Windows
-# cp .env.example .env # macOS/Linux
+copy .env.example .env
 npm run dev
 ```
 
-The API runs on `http://localhost:5000` by default. Run `npm run build && npm start` for a production-style check.
+The API runs on `http://localhost:5000` by default. Use `npm start` for a production-style start.
 
 ## Environment variables
 
-Set these names in the server environment; never commit the values:
+Create a `.env` file locally or configure these names in Vercel. Never commit secret values.
 
-`NODE_ENV`, `PORT`, `CLIENT_URL`, `MONGODB_URI`, `MONGODB_DB_NAME`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `JWT_SECRET`, `ADMIN_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CURRENCY`, `IMGBB_API_KEY`.
+```text
+PORT
+MONGODB_URI
+CLIENT_URL
+AUTH_URL
+STRIPE_SECRET_KEY
+STRIPE_WEBHOOK_SECRET
+```
 
-For production, set `CLIENT_URL` to the deployed client URL and `BETTER_AUTH_URL` to the deployed API URL. Add the Google callback URL `${BETTER_AUTH_URL}/api/auth/callback/google`, and create the Stripe webhook endpoint `${BETTER_AUTH_URL}/api/payments/webhook` for `checkout.session.completed`.
+`CLIENT_URL` may contain comma-separated allowed client origins. For local Stripe testing, run:
+
+```bash
+stripe listen --forward-to http://localhost:5000/api/payments/webhook
+```
+
+The `whsec_...` value printed by Stripe is only for local forwarding. A deployed Vercel endpoint requires a separate webhook secret configured in Stripe Dashboard.
+
+## API route groups
+
+- `GET /api/services` and `GET /api/categories` — public browsing
+- `/api/services/:id` — authenticated service details
+- `/api/appointments` — customer booking and appointment history
+- `/api/payments` — customer Checkout and payment status
+- `/api/admin/services` — admin service management
+- `/api/admin/appointments` — admin appointment management
+- `/api/admin/users` — admin customer management
+- `/api/admin` — admin dashboard statistics and transactions
 
 ## Deployment
 
-Deploy from the server repository (or configure the hosting root directory to `SalonBook-Server`), set the variables above, run `npm install`, and use `npm run build` as the build command and `npm start` as the start command. Confirm `/api/health` returns JSON before connecting the client.
+1. Create a Vercel project from this repository.
+2. Select the branch that contains the final server changes.
+3. Add all variables listed above in Vercel Project Settings → Environment Variables.
+4. Set `CLIENT_URL` to the deployed SalonBook client URL.
+5. Set `AUTH_URL` to the deployed client URL where Better Auth runs.
+6. Add a Stripe webhook endpoint at `https://YOUR_SERVER_DOMAIN/api/payments/webhook`.
+7. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
+8. Copy the production signing secret into `STRIPE_WEBHOOK_SECRET` and redeploy.
 
-## Repository
+## Repositories
 
-https://github.com/SabikunEthika/SalonBook-Server
+- Client: [SalonBook-Client](https://github.com/SabikunEthika/SalonBook-Client)
+- Server: [SalonBook-Server](https://github.com/SabikunEthika/SalonBook-Server)
+- Live client: [salon-book-client-gilt.vercel.app](https://salon-book-client-gilt.vercel.app/)
+- Live server: configure after the API deployment is finalized.

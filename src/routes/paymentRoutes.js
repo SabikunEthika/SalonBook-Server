@@ -8,6 +8,7 @@ import { isValidId } from "../utils/helpers.js";
 const router = Router();
 
 const clientUrl = () => (process.env.CLIENT_URL || "").split(",")[0].trim();
+const currency = () => (process.env.STRIPE_CURRENCY || "usd").trim().toLowerCase();
 
 router.post("/checkout", verifyJWT, verifyRole("customer"), async (req, res) => {
   try {
@@ -55,7 +56,7 @@ router.post("/checkout", verifyJWT, verifyRole("customer"), async (req, res) => 
         {
           quantity: 1,
           price_data: {
-            currency: "usd",
+            currency: currency(),
             unit_amount: Math.round(appointment.servicePrice * 100),
             product_data: {
               name: service.serviceName,

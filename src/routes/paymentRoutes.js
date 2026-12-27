@@ -116,17 +116,23 @@ async function recordPayment(db, session, status) {
   const { appointmentId, customerId } = session.metadata || {};
   if (!appointmentId || !customerId) return;
 
+  const now = new Date();
   await db.collection("transactions").updateOne(
     { stripeSessionId: session.id },
     {
-      $setOnInsert: {
+      // Keep the record synchronized when Stripe retries an event or when an
+      // asynchronous payment changes from failed to paid.
+      $set: {
         appointmentId,
         customerId,
         amount: (session.amount_total || 0) / 100,
-        currency: session.currency,
+        currency: session.currency || currency(),
         stripeSessionId: session.id,
         status,
-        createdAt: new Date(),
+        updatedAt: now,
+      },
+      $setOnInsert: {
+        createdAt: now,
       },
     },
     { upsert: true }
